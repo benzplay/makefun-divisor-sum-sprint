@@ -16,15 +16,20 @@ line, to the same basename with a `.out` suffix in
 
 ## How it works
 
-- Small prime factors are stripped first (primes below 1000), which
-  finishes smooth numbers and prime powers of small primes outright.
+- Small prime factors are stripped first (primes below 1000, grouped
+  into primorial chunks so one C-level gcd tests dozens of primes at
+  once), which finishes smooth numbers and prime powers of small
+  primes outright. Split-off factors inherit the stripping, so it is
+  only ever done once per input.
 - Perfect squares are split with `math.isqrt`, so a square of a large
   prime never reaches the factor search.
 - Primality is decided by Miller-Rabin with the seven bases that are
   deterministic for every integer below 2^64, so strong pseudoprimes
   and Carmichael numbers are still recognised as composite.
-- Remaining composites are split with Pollard's rho in Brent's form,
-  batching 128 steps between gcds; if a polynomial cycle closes
+- Remaining composites first get a short Fermat probe, which catches
+  close factor pairs immediately, and are otherwise split with
+  Pollard's rho in Brent's form, batching 256 steps between gcds; if
+  a polynomial cycle closes
   without a factor (the classic `x^2 + 1` trap), it retries with the
   next constant.
 - Sigma is multiplicative: it is assembled from the prime
